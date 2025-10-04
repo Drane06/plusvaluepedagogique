@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Exercice interactif : Plus-value pédagogique et IA générative</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root{
+      --violet-1:#667eea; --violet-2:#764ba2; --green-1:#48bb78; --green-2:#38a169; 
+      --orange-1:#ed8936; --orange-2:#dd6b20; --blue-light: #4299e1; --border-color: #e2e8f0;
+    }
+    body {
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, var(--green-1) 0%, var(--violet-2) 100%);
+      padding: 20px; min-height: 100vh;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .container {
+      background: white; border-radius: 20px; padding: 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-width: 700px; text-align: center;
+    }
+    h1 { color: var(--green-1); margin-bottom: 15px; font-size: 2em; }
+    .intro-text { font-size: 1.05em; color: #444; margin-bottom: 25px; line-height: 1.5; }
+    .carte { background:#f8f9ff; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); padding: 30px; margin-bottom: 20px; }
+    .boutons button {
+      margin: 8px; padding: 12px 25px; border: none; border-radius: 8px; font-size: 1em; cursor: pointer; font-weight: 700; color: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15); transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .boutons button:hover { transform: translateY(-2px); opacity: 0.9; }
+    .btn-oui { background: linear-gradient(135deg, var(--green-1), var(--green-2)); }
+    .btn-non { background: linear-gradient(135deg, var(--orange-1), var(--orange-2)); }
+    .btn-nuance { background: linear-gradient(135deg, var(--violet-1), var(--violet-2)); }
+    #suivant { background: var(--blue-light); color: white; border: none; border-radius: 999px; padding: 12px 30px; margin-top: 20px; font-size: 1.1em; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: background 0.3s ease, transform 0.2s ease; }
+    #suivant:hover { background: #2b6cb0; transform: translateY(-2px); }
+    #score { margin-top: 15px; font-size: 1.2em; font-weight: bold; color: var(--green-2); }
+    #feedback { background: #f0f3f4; border-radius: 8px; padding: 12px; margin-top: 15px; display: none; font-style: italic; color: #333; border: 1px solid var(--border-color); }
+    #fin { font-size: 1.3em; font-weight: bold; color: var(--violet-2); margin-top: 30px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎓 Plus-value pédagogique et IA générative</h1>
+    <p class="intro-text">Cet exercice interactif vous invite à réfléchir à la manière dont l’intelligence artificielle peut réellement enrichir les pratiques pédagogiques de l’enseignant. L’objectif est de distinguer les usages qui apportent une véritable plus-value de ceux qui restent accessoires ou à nuancer. Ces exemples ne sont pas exhaustifs, au vu du large panel de possibilités qu’offre l’IA générative en éducation.</p>
+
+    <div id="carte" class="carte">
+      <h2 id="question">Cliquez sur le bouton ci-dessous pour commencer</h2>
+      <div class="boutons" id="choix" style="display:none;">
+        <button class="btn-oui" onclick="repondre('oui')">✅ Plus-value</button>
+        <button class="btn-non" onclick="repondre('non')">❌ Pas de plus-value</button>
+        <button class="btn-nuance" onclick="repondre('nuance')">⚠️ À nuancer</button>
+      </div>
+      <div id="feedback" class="feedback"></div>
+    </div>
+
+    <button id="suivant" onclick="suivant()">▶️ Commencer</button>
+    <div id="score">Score : 0 / 10</div>
+    <div id="fin"></div>
+  </div>
+
+  <script>
+    const questions = [
+      { texte: "Préparer une fiche de cours complète générée automatiquement par l’IA.", bonne: "nuance", reponses: { oui: "❌ Mauvais choix. L’enseignant doit garder la maîtrise pédagogique.", non: "❌ Trop radical. Cela peut être utile comme point de départ.", nuance: "✅ Bonne réponse. C’est à nuancer : cela peut inspirer mais doit être adapté par l’enseignant." } },
+      { texte: "Générer plusieurs exercices progressifs adaptés aux niveaux des élèves.", bonne: "oui", reponses: { oui: "✅ Bonne réponse. Véritable plus-value pour la différenciation.", non: "❌ Mauvais choix. Ici l’IA apporte une vraie valeur.", nuance: "⚠️ Acceptable. À condition de vérifier la qualité des exercices." } },
+      { texte: "Demander à l’IA de corriger automatiquement toutes les copies.", bonne: "non", reponses: { oui: "❌ Mauvais choix. L’IA ne peut pas remplacer le jugement pédagogique.", non: "✅ Bonne réponse. Pas de plus-value, l’évaluation doit rester humaine.", nuance: "⚠️ Acceptable. Peut assister pour repérer des tendances mais pas corriger." } },
+      { texte: "Utiliser l’IA pour produire des visuels adaptés au cours.", bonne: "oui", reponses: { oui: "✅ Bonne réponse. Aide à la clarté et la mémorisation.", non: "❌ Mauvais choix. Ici l’IA apporte une réelle valeur.", nuance: "⚠️ Acceptable. Si les visuels sont adaptés aux objectifs." } },
+      { texte: "Demander à l’IA de reformuler un texte pour le rendre accessible à des élèves allophones ou en difficulté.", bonne: "oui", reponses: { oui: "✅ Bonne réponse. Forte plus-value pour l’inclusion.", non: "❌ Mauvais choix. C’est un usage pertinent.", nuance: "⚠️ Acceptable. Vérifier la qualité des reformulations." } },
+      { texte: "Générer un plan de séquence complet sans relecture.", bonne: "nuance", reponses: { oui: "❌ Mauvais choix. L’IA ne peut pas prévoir la réalité de la classe.", non: "❌ Trop radical. Peut être utile comme point de départ.", nuance: "✅ Bonne réponse. À nuancer, nécessite adaptation par l’enseignant." } },
+      { texte: "Créer un quiz de révision.", bonne: "oui", reponses: { oui: "✅ Bonne réponse. Gain de temps et utilité directe.", non: "❌ Mauvais choix. Ici, il y a une vraie valeur ajoutée.", nuance: "⚠️ Acceptable. Attention aux erreurs factuelles." } },
+      { texte: "Utiliser l’IA pour générer différents corrigés d’une dissertation.", bonne: "oui", reponses: { oui: "✅ Bonne réponse. Cela permet de proposer plusieurs modèles de raisonnement et d’ouvrir la discussion sur la diversité des approches possibles.", non: "❌ Mauvais choix. Cet usage peut enrichir la compréhension des critères d’évaluation.", nuance: "⚠️ Acceptable. L’intérêt dépend du moment et de la manière dont c’est utilisé en classe." } },
+      { texte: "Demander à l’IA de proposer des adaptations pédagogiques pour élèves à besoins particuliers.", bonne: "oui", reponses: { oui: "✅ Bonne réponse. Gain de temps considérable pour les enseignants et outil précieux pour générer des pistes d’adaptation différenciées et inclusives.", non: "❌ Mauvais choix. L’IA permet justement d’apporter un soutien à la personnalisation pédagogique.", nuance: "⚠️ Acceptable. Les propositions doivent être vérifiées mais représentent un vrai atout pour l’enseignant." } },
+      { texte: "Générer des exemples concrets pour illustrer une notion abstraite.", bonne: "oui", reponses: { oui: "✅ Bonne réponse. Aide à la compréhension et à la mémorisation.", non: "❌ Mauvais choix. Ici, la plus-value est réelle.", nuance: "⚠️ Acceptable. Vérifier la pertinence des exemples proposés." } }
+    ];
+
+    let index = -1;
+    let score = 0;
+
+    function suivant() {
+      index++;
+      if (index < questions.length) {
+        document.getElementById("question").innerText = questions[index].texte;
+        document.getElementById("choix").style.display = "block";
+        document.getElementById("feedback").style.display = "none";
+        document.getElementById("suivant").style.display = "none";
+        document.getElementById("suivant").innerText = "➡️ Suivant";
+      } else {
+        document.getElementById("carte").style.display = "none";
+        document.getElementById("fin").style.display = "block";
+        document.getElementById("fin").innerText = "🎯 Fin de l'activité ! Votre score final est de " + score + "/10. Conclusion : l’IA est utile si elle sert la pédagogie, pas si elle remplace la réflexion de l’enseignant.";
+      }
+    }
+
+    function repondre(type) {
+      const fb = questions[index].reponses[type];
+      document.getElementById("feedback").innerText = fb;
+      document.getElementById("feedback").style.display = "block";
+      document.getElementById("suivant").style.display = "inline-block";
+
+      if (type === questions[index].bonne) {
+        score++;
+        document.getElementById("score").innerText = "Score : " + score + " / 10";
+      }
+    }
+  </script>
+</body>
+</html>
